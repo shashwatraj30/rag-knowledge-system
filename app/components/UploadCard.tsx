@@ -13,6 +13,8 @@ export default function UploadCard({ userId, onUploadSuccess }: { userId: string
     console.log("userId value:", userId);
     if (!userId) return setStatus("❌ Please login first");
     if (!file) return setStatus("❌ Please select a PDF first");
+    if (!file.name.endsWith(".pdf")) return setStatus("❌ Only PDF files accepted");
+    if (file.size === 0) return setStatus("❌ File is empty");
     setLoading(true);
     setStatus("⏳ Uploading & processing... this may take up to 30 seconds for larger files");
 
@@ -21,26 +23,33 @@ export default function UploadCard({ userId, onUploadSuccess }: { userId: string
     formData.append("user_id", userId);
 
     try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 60000);
-        
-        console.log("Sending userId:", userId);
-        const res = await fetch(`${BASE}/ingest-pdf`, {
-          method: "POST",
-          body: formData,
-          signal: controller.signal,
-        });
-        clearTimeout(timeout);
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 60000);
+
+      console.log("Sending userId:", userId);
+      const res = await fetch(`${BASE}/ingest-pdf`, {
+        method: "POST",
+        body: formData,
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+
+      if (!res.ok) {
+        if (res.status === 429) return setStatus("❌ Too many uploads — wait a moment");
+        if (res.status === 400) return setStatus("❌ Invalid file — check your PDF");
+        return setStatus("❌ Upload failed");
+      }
+
       const data = await res.json();
       setStatus(`✅ ${data.message || "Upload successful"}`);
       onUploadSuccess();
-    } catch (e) {
-      setStatus("❌ Upload failed");
+    } catch (e: any) {
+      if (e.name === "AbortError") return setStatus("❌ Upload timed out — try a smaller PDF");
+      setStatus("❌ Network error — check your connection");
     } finally {
       setLoading(false);
     }
   }
-
   return (
     <div className="bg-[#1a1a1a] border border-[#2a2a2a] rounded-xl p-6">
       <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-widest mb-4">

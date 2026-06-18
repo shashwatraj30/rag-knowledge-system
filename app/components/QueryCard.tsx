@@ -25,19 +25,26 @@ export default function QueryCard({ userId }: { userId: string }) {
 
   async function handleQuery() {
     if (!query.trim()) return setError("❌ Please enter a question");
+    if (query.trim().length < 3) return setError("❌ Query too short — minimum 3 characters");
+    if (query.trim().length > 500) return setError("❌ Query too long — maximum 500 characters");
     setLoading(true);
     setError("");
     setResult(null);
 
     try {
-        const res = await fetch(
-            `${BASE}/rag-query?query=${encodeURIComponent(query)}&user_id=${userId}`,
-            { method: "GET" }
-          );
+      const res = await fetch(
+        `${BASE}/rag-query?query=${encodeURIComponent(query)}&user_id=${userId}`,
+        { method: "GET" }
+      );
+      if (!res.ok) {
+        if (res.status === 429) return setError("❌ Too many requests — wait a moment");
+        if (res.status === 500) return setError("❌ Server error — try again");
+        return setError("❌ Something went wrong");
+      }
       const data = await res.json();
       setResult(data);
     } catch (e) {
-      setError("❌ Query failed");
+      setError("❌ Network error — check your connection");
     } finally {
       setLoading(false);
     }
