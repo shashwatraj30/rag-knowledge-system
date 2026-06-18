@@ -8,8 +8,10 @@ export default function UploadCard({ userId }: { userId: string }) {
   const [file, setFile] = useState<File | null>(null);
   const [status, setStatus] = useState("");
   const [loading, setLoading] = useState(false);
-
+  
   async function handleUpload() {
+    console.log("userId value:", userId);
+    if (!userId) return setStatus("❌ Please login first");
     if (!file) return setStatus("❌ Please select a PDF first");
     setLoading(true);
     setStatus("⏳ Uploading & processing... this may take up to 30 seconds for larger files");
@@ -22,6 +24,7 @@ export default function UploadCard({ userId }: { userId: string }) {
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 60000);
         
+        console.log("Sending userId:", userId);
         const res = await fetch(`${BASE}/ingest-pdf`, {
           method: "POST",
           body: formData,
