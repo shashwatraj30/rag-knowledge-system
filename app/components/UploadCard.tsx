@@ -67,7 +67,9 @@ export default function UploadCard({ userId, onUploadSuccess }: { userId: string
         {loading ? "Uploading..." : "Upload & Ingest"}
       </button>
       {status && (
-        <p className="mt-4 text-sm text-gray-300">{status}</p>
+        <p className={`mt-4 text-sm ${status.startsWith("❌") ? "text-red-400" : status.startsWith("⏳") ? "text-yellow-400" : "text-green-400"}`}>
+          {status}
+        </p>
       )}
     </div>
   );

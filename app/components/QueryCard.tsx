@@ -48,7 +48,7 @@ export default function QueryCard({ userId }: { userId: string }) {
       <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-widest mb-4">
         Ask Your Documents
       </h2>
-      <div className="flex gap-2 mb-4">
+      <div className="flex flex-col sm:flex-row gap-2 mb-4">
         <input
           type="text"
           value={query}
@@ -60,7 +60,7 @@ export default function QueryCard({ userId }: { userId: string }) {
         <button
           onClick={handleQuery}
           disabled={loading}
-          className="px-6 py-2 bg-purple-700 hover:bg-purple-600 disabled:bg-gray-600 text-white rounded-lg text-sm transition-colors"
+          className="px-6 py-2 bg-purple-700 hover:bg-purple-600 disabled:bg-gray-600 text-white rounded-lg text-sm transition-colors w-full sm:w-auto"
         >
           {loading ? "Thinking..." : "Ask"}
         </button>

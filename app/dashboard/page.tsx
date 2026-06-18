@@ -39,8 +39,8 @@ export default function Dashboard() {
   if (!userId) return <AuthCard onLogin={setUserId} />;
 
   return (
-    <main className="min-h-screen bg-[#0f0f0f] text-white p-8">
-      <div className="max-w-2xl mx-auto">
+    <main className="min-h-screen bg-[#0f0f0f] text-white p-4 md:p-8">
+      <div className="max-w-2xl mx-auto w-full">
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-2xl font-bold text-purple-500">📚 RAG Knowledge System</h1>
           <button
