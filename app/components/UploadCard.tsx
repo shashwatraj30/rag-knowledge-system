@@ -4,7 +4,7 @@ import { useState } from "react";
 
 const BASE = "https://ai-copilot-production-c2eb.up.railway.app";
 
-export default function UploadCard({ userId }: { userId: string }) {
+export default function UploadCard({ userId, onUploadSuccess }: { userId: string; onUploadSuccess: () => void }) {
   const [file, setFile] = useState<File | null>(null);
   const [status, setStatus] = useState("");
   const [loading, setLoading] = useState(false);
@@ -33,6 +33,7 @@ export default function UploadCard({ userId }: { userId: string }) {
         clearTimeout(timeout);
       const data = await res.json();
       setStatus(`✅ ${data.message || "Upload successful"}`);
+      onUploadSuccess();
     } catch (e) {
       setStatus("❌ Upload failed");
     } finally {

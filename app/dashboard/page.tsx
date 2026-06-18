@@ -5,10 +5,12 @@ import { supabase } from "../lib/supabase";
 import AuthCard from "../components/AuthCard";
 import UploadCard from "../components/UploadCard";
 import QueryCard from "../components/QueryCard";
+import DocLibrary from "../components/DocLibrary";
 
 export default function Dashboard() {
   const [userId, setUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -49,8 +51,9 @@ export default function Dashboard() {
           </button>
         </div>
         <div className="flex flex-col gap-6">
-          <UploadCard userId={userId} />
+          <UploadCard userId={userId} onUploadSuccess={() => setRefreshTrigger(r => r + 1)} />
           <QueryCard userId={userId} />
+          <DocLibrary userId={userId} refreshTrigger={refreshTrigger} />
         </div>
       </div>
     </main>
